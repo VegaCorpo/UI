@@ -97,7 +97,7 @@ namespace ui {
 
             const common::SpecificDataUI& publish() override { return _data.specificDataUI; }
 
-            std::queue<common::BodyPatch> pollEdits() override { return std::exchange(this->_data.edits, {}); }
+            std::queue<common::BodyEdit> pollEdits() override { return std::exchange(this->_data.edits, {}); }
 
             void updateBodies(const common::SpecificDataUI &bodies) override;
 
