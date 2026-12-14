@@ -26,7 +26,7 @@ const common::SpecificDataUI &ui::UIEngine::publishDataUi() {
     return this->_layer->publish();
 }
 
-std::queue<common::BodyPatch> ui::UIEngine::pollEdits()
+std::queue<common::BodyEdit> ui::UIEngine::pollEdits()
 {
     if (!this->_layer)
         return {};
