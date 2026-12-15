@@ -96,6 +96,14 @@ void ui::BaseTemplateContent::renderWidgets(const std::string &windowTitle,
         ImGui::SetCursorScreenPos(savedCursor);
     }
 
+    const ImVec2 size = ImGui::GetWindowSize();
+    float scale = 1.0f;
+    if (content.size.x > 0.0f && content.size.y > 0.0f) {
+        scale = std::min(size.x / content.size.x, size.y / content.size.y);
+    }
+    scale = std::clamp(scale, 0.7f, 2.0f);
+    ImGui::SetWindowFontScale(scale);
+
     this->_renderContent(data);
 
     ImGui::End();
