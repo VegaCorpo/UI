@@ -15,22 +15,22 @@ void ui::TimeInterfaceContent::_renderContent(worldData &data) {
     bool changed = false;
 
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - inputWidth - spacing);
-    changed |= ImGui::SliderInt("##days_slider", &_days, MIN_DAYS, MAX_DAYS,
+    changed |= ImGui::SliderInt("##days_slider", &this->_days, MIN_DAYS, MAX_DAYS,
                                 "%d d", ImGuiSliderFlags_AlwaysClamp);
 
     ImGui::SameLine();
     ImGui::SetNextItemWidth(inputWidth);
-    changed |= ImGui::InputInt("##days_input", &_days, 0, 0);
+    changed |= ImGui::InputInt("##days_input", &this->_days, 0, 0);
 
-    _days = std::clamp(_days, MIN_DAYS, MAX_DAYS);
+    this->_days = std::clamp(this->_days, MIN_DAYS, MAX_DAYS);
 
-    if (changed || !_isInit) {
-        data.specificDataUI.timeScale = _days * SECONDS_PER_DAY;
-        _isInit = true;
+    if (changed || !this->_isInit) {
+        data.specificDataUI.timeScale = this->_days * SECONDS_PER_DAY;
+        this->_isInit = true;
     }
 
     ImGui::Spacing();
-    ImGui::Text("1 second = %d day(s)", _days);
+    ImGui::Text("1 second = %d day(s)", this->_days);
 }
 
 namespace {
