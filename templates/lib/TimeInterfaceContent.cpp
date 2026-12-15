@@ -7,35 +7,30 @@ void ui::TimeInterfaceContent::_renderContent(worldData &data) {
     ImGui::TextUnformatted("Time scale");
     ImGui::Separator();
 
+    ImGui::TextDisabled("Simulated days per real second");
+
     const float spacing = ImGui::GetStyle().ItemSpacing.x;
-    const float count = static_cast<float>(SCALES.size());
-    const float buttonWidth = (ImGui::GetContentRegionAvail().x - spacing * (count - 1.0f)) / count;
-    if (!_isInit) {
-        data.specificDataUI.timeScale = SCALES[_selectedScale].years;
+    const float inputWidth = ImGui::GetFontSize() * 5.0f;
+
+    bool changed = false;
+
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - inputWidth - spacing);
+    changed |= ImGui::SliderInt("##days_slider", &_days, MIN_DAYS, MAX_DAYS,
+                                "%d d", ImGuiSliderFlags_AlwaysClamp);
+
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(inputWidth);
+    changed |= ImGui::InputInt("##days_input", &_days, 0, 0);
+
+    _days = std::clamp(_days, MIN_DAYS, MAX_DAYS);
+
+    if (changed || !_isInit) {
+        data.specificDataUI.timeScale = _days * SECONDS_PER_DAY;
+        _isInit = true;
     }
 
-    for (size_t i = 0; i < SCALES.size(); ++i) {
-        const bool isActive = (i == _selectedScale);
-
-        if (isActive) {
-            ImGui::PushStyleColor(ImGuiCol_Button,
-                                  ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
-        }
-        if (ImGui::Button(SCALES[i].label.c_str(), ImVec2(buttonWidth, 0.0f))) {
-            _selectedScale = i;
-            data.specificDataUI.timeScale = SCALES[_selectedScale].years;
-        }
-        if (isActive) {
-            ImGui::PopStyleColor();
-        }
-
-        if (i + 1 < SCALES.size()) {
-            ImGui::SameLine();
-        }
-    }
     ImGui::Spacing();
-    ImGui::TextDisabled("Simulation speed");
-    ImGui::Text("1 tick = %.0f year(s)", SCALES[_selectedScale].years);
+    ImGui::Text("1 second = %d day(s)", _days);
 }
 
 namespace {
