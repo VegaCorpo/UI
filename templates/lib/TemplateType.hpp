@@ -6,6 +6,8 @@ namespace ui {
             MAIN_INTERFACE,
             INFO_INTERFACE,
             TIME_INTERFACE,
+            LOAD_INTERFACE,
+            SAVE_INTERFACE,
             DEFAULT
         };
 }

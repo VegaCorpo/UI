@@ -74,6 +74,8 @@ add_library(orbital_ui SHARED
     templates/lib/InfoInterfaceContent.cpp
     templates/lib/MainInterfaceContent.cpp
     templates/lib/TimeInterfaceContent.cpp
+    templates/lib/LoadInterfaceContent.cpp
+    templates/lib/SaveInterfaceContent.cpp
     preset/PresetLoader.cpp
 )
 

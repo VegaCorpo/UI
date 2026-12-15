@@ -167,7 +167,7 @@ void ui::InfoInterfaceContent::_renderContent(worldData &data) {
     if (ImGui::Button("Delete"))
     {
         // TO DO
-        data.specificDataUI.entityToDelete = entityId;
+        // data.specificDataUI.entityToDelete = entityId;
     }
 }
 

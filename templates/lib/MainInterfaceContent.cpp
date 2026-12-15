@@ -5,17 +5,19 @@
 #include "FrameContent.hpp"
 #include <imgui_internal.h>
 
-void ui::MainInterfaceContent::_renderFileTab() {
+void ui::MainInterfaceContent::_renderFileTab(worldData &data) {
     if (ImGui::CollapsingHeader("Project")) {
         const ImVec2 fullWidth(-FLT_MIN, 0.0f);
 
         ImGui::Spacing();
-        if (ImGui::Button("Import", fullWidth)) {
-            // TODO: import
+        if (ImGui::Button("Load", fullWidth)) {
+            // TODO: load
+            data.windowVisible["Load Interface"] = !data.windowVisible["Load Interface"];
         }
         ImGui::Spacing();
-        if (ImGui::Button("Export", fullWidth)) {
-            // TODO: export
+        if (ImGui::Button("Save", fullWidth)) {
+            // TODO: save
+            data.windowVisible["Save Interface"] = !data.windowVisible["Save Interface"];
         }
         ImGui::Spacing();
         if (ImGui::Button("Reset", fullWidth)) {
@@ -69,7 +71,7 @@ void ui::MainInterfaceContent::_renderHelpTab() {
 void ui::MainInterfaceContent::_renderContent(worldData &data) {
     if (ImGui::BeginTabBar("main_tabs")) {
         if (ImGui::BeginTabItem("File")) {
-            this->_renderFileTab();
+            this->_renderFileTab(data);
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Menu")) {

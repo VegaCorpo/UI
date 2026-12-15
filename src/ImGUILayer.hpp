@@ -16,7 +16,7 @@
 namespace ui {
 
     struct WindowLayout {
-        std::string title;
+        std::string_view title;
         ImVec2 position;
         ImVec2 size;
     };
@@ -40,6 +40,14 @@ namespace ui {
         // Info Window
         inline constexpr ImVec2 infoPos  = {1010.0f, 15.0f};
         inline constexpr ImVec2 infoSize = {250.0f, 200.0f};
+
+        // Load Window
+        inline constexpr ImVec2 loadPos = {700.0f, 7.0f};
+        inline constexpr ImVec2 loadSize = {500.0f, 300.0f};
+
+        // Save Window
+        inline constexpr ImVec2 savePos = {700.0f, 7.0f};
+        inline constexpr ImVec2 saveSize = {500.0f, 300.0f};
     }
 
     namespace layoutInterface {
@@ -65,6 +73,18 @@ namespace ui {
             .title    = "Time Interface",
             .position = interfaceConstant::timePos,
             .size     = interfaceConstant::timeSize,
+        };
+
+        inline constexpr WindowLayout loadWindow {
+            .title    = "Load Interface",
+            .position = interfaceConstant::loadPos,
+            .size     = interfaceConstant::loadSize,
+        };
+
+        inline constexpr WindowLayout saveWindow {
+            .title    = "Save Interface",
+            .position = interfaceConstant::savePos,
+            .size     = interfaceConstant::saveSize,
         };
     }
 

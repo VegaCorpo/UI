@@ -13,7 +13,7 @@
 
 void ui::ImGUILayer::guiFrameCreation() {
     auto add = [this](const auto &window, templateType type, std::optional<bool> defaultVisible) {
-        this->_framesTitle.push_back(window.title);
+        this->_framesTitle.emplace_back(window.title);
         if (defaultVisible.has_value()) {
             this->_data.windowVisible.emplace(std::string(window.title), *defaultVisible);
         }
@@ -32,6 +32,8 @@ void ui::ImGUILayer::guiFrameCreation() {
     add(layoutInterface::editionWindow, templateType::DEFAULT,        true);
     add(layoutInterface::infoWindow,    templateType::INFO_INTERFACE, true);
     add(layoutInterface::timeWindow,    templateType::TIME_INTERFACE, false);
+    add(layoutInterface::loadWindow,    templateType::LOAD_INTERFACE, false);
+    add(layoutInterface::saveWindow,    templateType::SAVE_INTERFACE, false);
 }
 
 void ui::ImGUILayer::init(GLFWwindow *window, const common::SpecificDataUI &specificDataUI)

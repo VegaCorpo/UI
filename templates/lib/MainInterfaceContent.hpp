@@ -9,7 +9,7 @@ namespace ui {
         private:
             void _renderContent(worldData &data) override;
 
-            void _renderFileTab();
+            void _renderFileTab(worldData &data);
             void _renderMenuTab(worldData &data);
             void _renderHelpTab();
     };
