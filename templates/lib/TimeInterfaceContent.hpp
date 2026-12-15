@@ -6,23 +6,16 @@
 namespace ui {
 
 class TimeInterfaceContent : public BaseTemplateContent {
-private:
-    struct ScaleOption {
-        const std::string label;
-        double years;
+    private:
+
+        void _renderContent(worldData &data) override;
+
+        static constexpr int MIN_DAYS = 1;
+        static constexpr int MAX_DAYS = 365;
+        static constexpr double SECONDS_PER_DAY = 86400.0;
+
+        int _days = 1;
+        bool _isInit = false;
     };
-
-    static constexpr std::array<ScaleOption, 4> SCALES = {{
-        {"Year",       1.0},
-        {"Decade",    10.0},
-        {"Century",  100.0},
-        {"Millennium", 1000.0}
-    }};
-
-    void _renderContent(worldData &data) override;
-
-    size_t _selectedScale = 0;
-    bool _isInit = false;
-};
 
 } // namespace ui
