@@ -26,11 +26,17 @@ const common::SpecificDataUI &ui::UIEngine::publishDataUi() {
     return this->_layer->publish();
 }
 
-std::queue<common::BodyEdit> ui::UIEngine::pollEdits()
+std::vector<common::UICommand> ui::UIEngine::pollCommands()
 {
     if (!this->_layer)
         return {};
-    return this->_layer->pollEdits();
+    return this->_layer->pollCommands();
+}
+
+void ui::UIEngine::syncSimulation(const common::PublishedDataCore &simulation)
+{
+    if (this->_layer)
+        this->_layer->syncSimulation(simulation);
 }
 
 void ui::UIEngine::updateBodies(const common::SpecificDataUI &bodies)

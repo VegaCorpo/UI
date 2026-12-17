@@ -25,7 +25,9 @@ namespace ui {
 
             const common::SpecificDataUI &publishDataUi() override;
 
-            std::queue<common::BodyEdit> pollEdits() override;
+            [[nodiscard]] std::vector<common::UICommand> pollCommands() override;
+
+            void syncSimulation(const common::PublishedDataCore &simulation) override;
 
             void updateBodies(const common::SpecificDataUI &bodies) override;
 

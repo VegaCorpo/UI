@@ -97,7 +97,15 @@ namespace ui {
 
             const common::SpecificDataUI& publish() override { return _data.specificDataUI; }
 
-            std::queue<common::BodyEdit> pollEdits() override { return std::exchange(this->_data.edits, {}); }
+            [[nodiscard]] std::vector<common::UICommand> pollCommands() override
+            {
+                return std::exchange(this->_data.commands, {});
+            }
+
+            void syncSimulation(const common::PublishedDataCore &simulation) override
+            {
+                this->_data.coreState = simulation;
+            }
 
             void updateBodies(const common::SpecificDataUI &bodies) override;
 

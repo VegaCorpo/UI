@@ -4,9 +4,9 @@
 #include <algorithm>
 #include <map>
 #include <string>
-#include <queue>
+#include <vector>
 
-#include "types/BodyEdit.hpp"
+#include "types/UICommand.hpp"
 #include "types/World.hpp"
 #include "EntityPreset.hpp"
 
@@ -22,6 +22,7 @@ namespace ui {
         bool isInfoActivate = true;
         bool isTimeActivate = false;
         VisibilityMap windowVisible;
-        std::queue<common::BodyEdit> edits;
+        std::vector<common::UICommand> commands;
+        common::PublishedDataCore coreState;
     }; // worldData
 } // namespace ui
