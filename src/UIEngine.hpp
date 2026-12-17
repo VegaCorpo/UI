@@ -23,11 +23,11 @@ namespace ui {
 
             void render() override;
 
-            const common::SpecificDataUI &publishDataUi() override;
-
             [[nodiscard]] std::vector<common::UICommand> pollCommands() override;
 
             void syncSimulation(const common::PublishedDataCore &simulation) override;
+
+            void syncRender(const common::PublishedDataRender &render) override;
 
             void updateBodies(const common::SpecificDataUI &bodies) override;
 

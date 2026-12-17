@@ -24,5 +24,6 @@ namespace ui {
         VisibilityMap windowVisible;
         std::vector<common::UICommand> commands;
         common::PublishedDataCore coreState;
+        common::PublishedDataRender renderState;
     }; // worldData
 } // namespace ui

@@ -1,6 +1,5 @@
 #include "ImGUILayer.hpp"
 #include <string_view>
-#include <algorithm>
 #include <types/World.hpp>
 #include <vector>
 #include "lib/TemplateType.hpp"
@@ -108,8 +107,6 @@ void ui::ImGUILayer::updateBodies(const common::SpecificDataUI &bodies)
     data.entitiesId = bodies.entitiesId;
     data.names = bodies.names;
     data.masses = bodies.masses;
-    if (data.camFocusEnt != SIZE_MAX && std::ranges::find(data.entitiesId, data.camFocusEnt) == data.entitiesId.end())
-        data.camFocusEnt = SIZE_MAX;
 }
 
 void ui::ImGUILayer::shutdown()

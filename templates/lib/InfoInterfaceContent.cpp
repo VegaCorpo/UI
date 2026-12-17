@@ -1,4 +1,5 @@
 #include "InfoInterfaceContent.hpp"
+#include <algorithm>
 #include <cstddef>
 #include "TemplateContentFactory.hpp"
 #include "TemplateType.hpp"
@@ -14,6 +15,10 @@ namespace {
         return static_cast<size_t>(std::distance(ids.begin(), it));
     }
 
+    common::UICommand followCommandOf(size_t id) {
+        return common::UICommand{common::RenderCommand{common::FollowBody{.id = id}}};
+    }
+
 }
 
 void ui::InfoInterfaceContent::selectMenu(const std::vector<size_t> &ids, ui::worldData &data) {
@@ -24,7 +29,7 @@ void ui::InfoInterfaceContent::selectMenu(const std::vector<size_t> &ids, ui::wo
             std::string label = "Entity " + std::to_string(id);
             if (ImGui::Selectable(label.c_str(), isSelected)) {
                 this->_selectedEntityId = id;
-                data.specificDataUI.camFocusEnt = id;
+                data.commands.push_back(followCommandOf(id));
             }
             if (isSelected) {
                 ImGui::SetItemDefaultFocus();
@@ -59,6 +64,20 @@ void drawEntityInfo(ui::worldData &data, const size_t entityId) {
     }
 }
 
+void ui::InfoInterfaceContent::_ensureSelection(const std::vector<size_t> &ids) {
+    if (this->_selectedEntityId.has_value() && std::ranges::find(ids, *this->_selectedEntityId) != ids.end())
+        return;
+    this->_selectedEntityId = ids.front();
+}
+
+void ui::InfoInterfaceContent::_renderFollowedBody(const worldData &data) {
+    if (!data.renderState.followedBody.has_value()) {
+        ImGui::TextUnformatted(FOLLOWED_NONE_LABEL);
+        return;
+    }
+    ImGui::Text(FOLLOWED_BODY_FORMAT, *data.renderState.followedBody);
+}
+
 void ui::InfoInterfaceContent::_renderContent(worldData &data) {
     const auto &ids = data.specificDataUI.entitiesId;
 
@@ -68,12 +87,10 @@ void ui::InfoInterfaceContent::_renderContent(worldData &data) {
         return;
     }
 
-    if (!this->_selectedEntityId.has_value() ||
-        std::find(ids.begin(), ids.end(), *this->_selectedEntityId) == ids.end()) {
-        this->_selectedEntityId = ids.front();
-    }
+    this->_ensureSelection(ids);
 
     this->selectMenu(ids, data);
+    ui::InfoInterfaceContent::_renderFollowedBody(data);
 
     ImGui::Separator();
 

@@ -95,8 +95,6 @@ namespace ui {
 
             void shutdown() override;
 
-            const common::SpecificDataUI& publish() override { return _data.specificDataUI; }
-
             [[nodiscard]] std::vector<common::UICommand> pollCommands() override
             {
                 return std::exchange(this->_data.commands, {});
@@ -106,6 +104,8 @@ namespace ui {
             {
                 this->_data.coreState = simulation;
             }
+
+            void syncRender(const common::PublishedDataRender &render) override { this->_data.renderState = render; }
 
             void updateBodies(const common::SpecificDataUI &bodies) override;
 

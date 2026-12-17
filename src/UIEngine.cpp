@@ -22,10 +22,6 @@ void ui::UIEngine::update(const common::WorldState &worldState)
     this->_layer->updateWorldState(worldState);
 }
 
-const common::SpecificDataUI &ui::UIEngine::publishDataUi() {
-    return this->_layer->publish();
-}
-
 std::vector<common::UICommand> ui::UIEngine::pollCommands()
 {
     if (!this->_layer)
@@ -37,6 +33,12 @@ void ui::UIEngine::syncSimulation(const common::PublishedDataCore &simulation)
 {
     if (this->_layer)
         this->_layer->syncSimulation(simulation);
+}
+
+void ui::UIEngine::syncRender(const common::PublishedDataRender &render)
+{
+    if (this->_layer)
+        this->_layer->syncRender(render);
 }
 
 void ui::UIEngine::updateBodies(const common::SpecificDataUI &bodies)
