@@ -2,9 +2,13 @@
 #include <components/mass.hpp>
 #include "FrameContent.hpp"
 #include "WorldData.hpp"
+#include "imgui.h"
 #include <cfloat>
 #include <type_traits>
 #include <imgui_internal.h>
+#include <types/BodyEdit.hpp>
+#include <cstring>
+#include <algorithm>
 
 namespace {
 
@@ -72,6 +76,14 @@ bool lockButton(const char *id, bool &locked)
     return clicked;
 }
 
+std::optional<size_t> findEntityIndex(const std::vector<size_t> &ids, size_t entityId) {
+    auto it = std::find(ids.begin(), ids.end(), entityId);
+    if (it == ids.end()) {
+        return std::nullopt;
+    }
+    return static_cast<size_t>(std::distance(ids.begin(), it));
+}
+
 } // namespace
 
 void ui::BaseTemplateContent::renderWidgets(const std::string &windowTitle,
@@ -121,6 +133,11 @@ constexpr ImGuiDataType imguiDataType() {
         return ImGuiDataType_S32;
     else
         static_assert(sizeof(T) == 0, "type not supported by imguiDataType");
+}
+
+template <typename V>
+bool differs(const V &a, const V &b) {
+    return a.x != b.x || a.y != b.y || a.z != b.z;
 }
 
 void inputMass(common::components::Mass &mass) {
@@ -174,39 +191,240 @@ void inputQuat(const char *label, Q &q) {
 
 } // namespace
 
-void ui::BaseTemplateContent::_renderContent(worldData &data) {
+bool ui::BaseTemplateContent::_loadUpdateDraft(const worldData &data, size_t id)
+{
+    const auto uiIdx    = findEntityIndex(data.specificDataUI.entitiesId, id);
+    const auto worldIdx = findEntityIndex(data.worldState.entitiesId, id);
+    if (!uiIdx.has_value() || !worldIdx.has_value()) {
+        return false;
+    }
+
+    UpdateDraft draft{};
+    draft.id       = id;
+    draft.name     = data.specificDataUI.names[*uiIdx];
+    draft.mass     = data.specificDataUI.masses[*uiIdx];
+    draft.position = data.worldState.positions[*worldIdx];
+    draft.velocity = data.worldState.velocities[*worldIdx];
+
+    this->_original = draft;
+    this->_edited   = draft;
+    return true;
+}
+
+std::optional<common::BodyPatch> ui::BaseTemplateContent::_buildPatch() const
+{
+    if (!_original.has_value() || !_edited.has_value()) {
+        return std::nullopt;
+    }
+    const auto &o = *_original;
+    const auto &e = *_edited;
+
+    common::BodyPatch patch{};
+    patch.id = e.id;
+    bool changed = false;
+
+    if (std::strcmp(e.name.value, o.name.value) != 0) {
+        if (e.name.value[0] == '\0') return std::nullopt;
+        patch.name = e.name;
+        changed = true;
+    }
+    if (e.mass.mantissa != o.mass.mantissa || e.mass.exponent != o.mass.exponent) {
+        if (e.mass.mantissa <= 0) return std::nullopt;
+        patch.mass = e.mass;
+        changed = true;
+    }
+    if (e.radius.value != o.radius.value) {
+        if (e.radius.value <= 0) return std::nullopt;
+        patch.radius = e.radius;
+        changed = true;
+    }
+    if (differs(e.position, o.position)) { patch.position = e.position; changed = true; }
+    if (differs(e.velocity, o.velocity)) { patch.velocity = e.velocity; changed = true; }
+
+    return changed ? std::optional<common::BodyPatch>(patch) : std::nullopt;
+}
+
+// ====== Select Menu =========================
+
+void ui::BaseTemplateContent::_selectDeleteMenu(const std::vector<size_t> &ids, ui::worldData &data) {
+    if (!this->_selectedEntityId.has_value()) {
+        return;
+    }
+    const std::string previewLabel = "Entity " + std::to_string(*this->_selectedEntityId);
+
+    const ImGuiStyle &style = ImGui::GetStyle();
+    const float available = ImGui::GetContentRegionAvail().x;
+
+    const float minDelete = ImGui::CalcTextSize("Delete").x + style.FramePadding.x * 2.0f;
+    const float deleteWidth = std::max(minDelete, available * 0.30f);
+
+    ImGui::SetNextItemWidth(available - deleteWidth - style.ItemSpacing.x);
+    if (ImGui::BeginCombo("##entity", previewLabel.c_str())) {
+        for (size_t id : ids) {
+            const bool isSelected = (id == *this->_selectedEntityId);
+            const std::string label = "Entity " + std::to_string(id);
+            if (ImGui::Selectable(label.c_str(), isSelected))
+                this->_selectedEntityId = id;
+            if (isSelected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+
+    ImGui::SameLine();
+    if (ImGui::Button("Delete", ImVec2(deleteWidth, 0.0f))) {
+        common::BodyRemove idToDelete {};
+        idToDelete.id = this->_selectedEntityId.value();
+        data.edits.emplace(idToDelete);
+    }
+}
+
+void ui::BaseTemplateContent::_selectUpdateMenu(const std::vector<size_t> &ids, ui::worldData &data) {
+    if (!this->_selectedEntityId.has_value()) {
+        return;
+    }
+    const std::string previewLabel = "Entity " + std::to_string(*this->_selectedEntityId);
+
+    if (ImGui::BeginCombo("##entity", previewLabel.c_str())) {
+        for (size_t id : ids) {
+            const bool isSelected = (id == *this->_selectedEntityId);
+            const std::string label = "Entity " + std::to_string(id);
+            if (ImGui::Selectable(label.c_str(), isSelected))
+                this->_selectedEntityId = id;
+            if (isSelected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+}
+
+// ====== Tabs of the Edition Menu =========================
+
+
+void ui::BaseTemplateContent::_creationTab(worldData &data) {
     ImGui::TextUnformatted("Preset");
     for (const auto &preset : *data.presets) {
-        if (ImGui::Selectable(preset.label.c_str())) {
-            data.specificDataUI.entityAsked = makeSpawnRequest(preset);
+        if (ImGui::Selectable(preset.body.name.value)) {
+            this->_draft = preset;
         }
     }
 
-    auto &entityAsked = data.specificDataUI.entityAsked;
-    if (!entityAsked.has_value())
+    if (!this->_draft.has_value())
         return;
-    auto &draft = *entityAsked;
+    auto &draft = *this->_draft;
 
     ImGui::Separator();
 
     ImGui::TextUnformatted("Name");
     ImGui::SetNextItemWidth(-FLT_MIN);
-    ImGui::InputText("##name", draft.name.value, sizeof(draft.name.value));
+    ImGui::InputText("##name", draft.body.name.value, sizeof(draft.body.name.value));
 
-    inputMass(draft.mass);
-    inputRadius(draft.radius);
-    inputVec3("Position", draft.position);
-    inputVec3("Velocity", draft.velocity);
-    inputVec3("Acceleration", draft.acceleration);
-    inputQuat("Orientation", draft.orientation);
+    inputMass(draft.body.mass);
+    inputRadius(draft.body.radius);
+    inputVec3("Position", draft.body.position);
+    inputVec3("Velocity", draft.body.velocity);
+    inputVec3("Acceleration", draft.body.acceleration);
+    inputQuat("Orientation", draft.body.orientation);
 
     ImGui::Spacing();
-    const bool valid = draft.name.value[0] != '\0'
-                    && draft.mass.mantissa > 0
-                    && draft.radius.value > 0;
+    const bool valid = draft.body.name.value[0] != '\0'
+                    && draft.body.mass.mantissa > 0
+                    && draft.body.radius.value > 0;
     ImGui::BeginDisabled(!valid);
     if (ImGui::Button("Add entity", ImVec2(-FLT_MIN, 0.0f))) {
-        data.specificDataUI.spawnRequested = true;
+        data.edits.emplace(draft);
     }
     ImGui::EndDisabled();
+}
+
+void ui::BaseTemplateContent::_updateTab(worldData &data) {
+    const auto &ids = data.specificDataUI.entitiesId;
+
+    if (ids.empty()) {
+        ImGui::TextWrapped("No entity available.");
+        return;
+    }
+
+    if (!this->_selectedEntityId.has_value() ||
+        std::find(ids.begin(), ids.end(), *this->_selectedEntityId) == ids.end()) {
+        this->_selectedEntityId = ids.front();
+    }
+
+    this->_selectUpdateMenu(ids, data);
+
+    ImGui::Separator();
+
+    if (!this->_edited.has_value() || this->_edited->id != *this->_selectedEntityId) {
+        if (!this->_loadUpdateDraft(data, *this->_selectedEntityId)) {
+            this->_original.reset();
+            this->_edited.reset();
+            ImGui::TextWrapped("Data unavailable for this entity.");
+            return;
+        }
+    }
+    auto &e = *this->_edited;
+
+    ImGui::TextUnformatted("Name");
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    ImGui::InputText("##update_name", e.name.value, sizeof(e.name.value));
+
+    inputMass(e.mass);
+    inputRadius(e.radius);
+    inputVec3("Position", e.position);
+    inputVec3("Velocity", e.velocity);
+
+    ImGui::Spacing();
+    const auto patch = this->_buildPatch();
+    const float spacing = ImGui::GetStyle().ItemSpacing.x;
+    const float buttonWidth = (ImGui::GetContentRegionAvail().x - spacing) * 0.5f;
+
+    ImGui::BeginDisabled(!patch.has_value());
+    if (ImGui::Button("Apply", ImVec2(buttonWidth, 0.0f))) {
+        data.edits.emplace(*patch);
+        this->_original = this->_edited;
+    }
+    ImGui::EndDisabled();
+
+    ImGui::SameLine();
+    if (ImGui::Button("Reload", ImVec2(-FLT_MIN, 0.0f))) {
+        this->_loadUpdateDraft(data, *this->_selectedEntityId);
+    }
+}
+
+void ui::BaseTemplateContent::_deleteTab(worldData &data) {
+    const auto &ids = data.specificDataUI.entitiesId;
+
+    if (ids.empty()) {
+        ImGui::TextWrapped("No entity available.");
+        return;
+    }
+
+    if (!this->_selectedEntityId.has_value() ||
+        std::find(ids.begin(), ids.end(), *this->_selectedEntityId) == ids.end()) {
+        this->_selectedEntityId = ids.front();
+    }
+
+    this->_selectDeleteMenu(ids, data);
+
+    ImGui::Separator();
+
+    const size_t entityId = *this->_selectedEntityId;
+}
+
+void ui::BaseTemplateContent::_renderContent(worldData &data) {
+    if (ImGui::BeginTabBar("main_tabs")) {
+        if (ImGui::BeginTabItem("Creation")) {
+            this->_creationTab(data);
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Update")) {
+            this->_updateTab(data);
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Delete")) {
+            this->_deleteTab(data);
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
 }

@@ -4,9 +4,9 @@
 #include <imgui.h>
 #include <map>
 #include <string>
+#include <types/BodyEdit.hpp>
 #include <utility>
 #include <vector>
-#include "EntityPreset.hpp"
 #include "FrameContent.hpp"
 #include "ILayer.hpp"
 #include "ITemplateContent.hpp"
@@ -119,7 +119,7 @@ namespace ui {
             // World Data
             worldData _data;
 
-            std::vector<EntityPreset> _presets;
+            std::vector<common::BodyAdd> _presets;
             inline static const std::string PRESETS_PATH = "presets/entity_preset.json";
     };
 } // namespace ui

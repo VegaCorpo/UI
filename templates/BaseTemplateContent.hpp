@@ -20,6 +20,34 @@ namespace ui {
 
         private:
             virtual void _renderContent(worldData &data);
+
+            std::optional<common::BodyAdd> _draft;
+            struct UpdateDraft {
+                size_t id = 0;
+                common::components::Name name{};
+                common::components::Mass mass{};
+                common::components::Radius radius{};
+                common::components::Position position{};
+                common::components::Velocity velocity{};
+            };
+
+            bool _loadUpdateDraft(const worldData &data, size_t id);
+            std::optional<common::BodyPatch> _buildPatch() const;
+
+            std::optional<UpdateDraft> _original;
+            std::optional<UpdateDraft> _edited;
+
             bool _locked = false;
+            std::optional<size_t> _selectedEntityId;
+
+
+            void _selectDeleteMenu(const std::vector<size_t> &ids, ui::worldData &data);
+            void _selectUpdateMenu(const std::vector<size_t> &ids, ui::worldData &data);
+
+            void _creationTab(worldData &data);
+            void _updateTab(worldData &data);
+            void _deleteTab(worldData &data);
+
+
     };
 }

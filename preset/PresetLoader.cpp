@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <types/BodyEdit.hpp>
 
 namespace {
 
@@ -21,29 +22,32 @@ void readVec3(const nlohmann::json &item, const char *key, V &out)
     out.z = arr[2].get<double>();
 }
 
-ui::EntityPreset parsePreset(const nlohmann::json &item)
+common::BodyAdd parsePreset(const nlohmann::json &item)
 {
-    ui::EntityPreset preset;
-    preset.label = item.at("label").get<std::string>();
+    common::BodyAdd preset{};   // {} sets everything to zero
+
+    const std::string label = item.at("label").get<std::string>();
+    std::snprintf(preset.body.name.value, sizeof(preset.body.name.value), "%s", label.c_str());
+
 
     if (item.contains("mass")) {
-        preset.mass.mantissa = item["mass"].at("mantissa").get<double>();
-        preset.mass.exponent = item["mass"].at("exponent").get<int>();
+        preset.body.mass.mantissa = item["mass"].at("mantissa").get<float>();
+        preset.body.mass.exponent = item["mass"].at("exponent").get<int>();
     }
-    preset.radius.value = item.value("radius", 0.0);
+    preset.body.radius.value = item.value("radius", 0.0);
 
-    readVec3(item, "position", preset.position);
-    readVec3(item, "velocity", preset.velocity);
-    readVec3(item, "acceleration", preset.acceleration);
+    readVec3(item, "position", preset.body.position);
+    readVec3(item, "velocity", preset.body.velocity);
+    readVec3(item, "acceleration", preset.body.acceleration);
 
     return preset;
 }
 
 } // namespace
 
-std::vector<ui::EntityPreset> ui::loadPresets(const std::string &path)
+std::vector<common::BodyAdd> ui::loadPresets(const std::string &path)
 {
-    std::vector<EntityPreset> result;
+    std::vector<common::BodyAdd> result;
 
     std::ifstream file(path);
     if (!file) {

@@ -1,10 +1,10 @@
 #pragma once
 
 #include <string>
+#include <types/BodyEdit.hpp>
 #include <vector>
-#include "EntityPreset.hpp"
 
 namespace ui {
 
-    std::vector<EntityPreset> loadPresets(const std::string &path);
+    std::vector<common::BodyAdd> loadPresets(const std::string &path);
 } // namespace ui

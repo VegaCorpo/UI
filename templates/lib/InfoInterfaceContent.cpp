@@ -6,7 +6,7 @@
 #include "FrameContent.hpp"
 
 namespace {
-        std::optional<size_t> findEntityIndex(const std::vector<size_t> &ids, size_t entityId) {
+    std::optional<size_t> findEntityIndex(const std::vector<size_t> &ids, size_t entityId) {
         auto it = std::find(ids.begin(), ids.end(), entityId);
         if (it == ids.end()) {
             return std::nullopt;

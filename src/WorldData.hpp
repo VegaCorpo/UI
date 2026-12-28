@@ -8,7 +8,6 @@
 
 #include "types/BodyEdit.hpp"
 #include "types/World.hpp"
-#include "EntityPreset.hpp"
 
 namespace ui {
 
@@ -17,7 +16,7 @@ namespace ui {
     struct worldData {
         common::SpecificDataUI specificDataUI;
         common::WorldState worldState;
-        const std::vector<EntityPreset> *presets = nullptr;
+        const std::vector<common::BodyAdd> *presets = nullptr;
         bool isEditMode = true;
         bool isInfoActivate = true;
         bool isTimeActivate = false;
