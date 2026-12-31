@@ -24,7 +24,7 @@ void readVec3(const nlohmann::json &item, const char *key, V &out)
 
 common::BodyAdd parsePreset(const nlohmann::json &item)
 {
-    common::BodyAdd preset{};   // {} sets everything to zero
+    common::BodyAdd preset{};
 
     const std::string label = item.at("label").get<std::string>();
     std::snprintf(preset.body.name.value, sizeof(preset.body.name.value), "%s", label.c_str());
@@ -33,6 +33,11 @@ common::BodyAdd parsePreset(const nlohmann::json &item)
     if (item.contains("mass")) {
         preset.body.mass.mantissa = item["mass"].at("mantissa").get<float>();
         preset.body.mass.exponent = item["mass"].at("exponent").get<int>();
+    }
+
+    if (item.contains("texture") && !item["texture"].is_null()) {
+        const std::string texture = item["texture"].get<std::string>();
+        std::snprintf(preset.body.texture.path, sizeof(preset.body.texture.path), "%s", texture.c_str());
     }
     preset.body.radius.value = item.value("radius", 0.0);
 

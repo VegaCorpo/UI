@@ -70,6 +70,8 @@ add_library(orbital_ui SHARED
     src/ImGUILayer.cpp
     src/VisibilitySettings.cpp
     templates/BaseTemplateContent.cpp
+    templates/BaseUpdateUtils.cpp
+    templates/BaseTabsInterface.cpp
     templates/TemplateContentFactory.cpp
     templates/lib/InfoInterfaceContent.cpp
     templates/lib/MainInterfaceContent.cpp
